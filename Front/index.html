@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ferretería</title>
+</head>
+<body>
+
+<h1>Lista de Productos</h1>
+
+<button onclick="cargarProductos()">Cargar Productos</button>
+
+<ul id="lista"></ul>
+
+<hr>
+
+<h2>Agregar Producto</h2>
+
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="number" id="precio" placeholder="Precio">
+<input type="number" id="stock" placeholder="Stock">
+<button onclick="crearProducto()">Crear</button>
+
+<script>
+
+const API_URL = "http://localhost:8080/api/productos";
+
+function cargarProductos() {
+    fetch(API_URL)
+        .then(response => response.json())
+        .then(data => {
+            const lista = document.getElementById("lista");
+            lista.innerHTML = "";
+
+            data.forEach(producto => {
+                const li = document.createElement("li");
+                li.innerText = producto.nombre + " - $" + producto.precio + " - Stock: " + producto.stock;
+                lista.appendChild(li);
+            });
+        });
+}
+
+function crearProducto() {
+
+    const producto = {
+        nombre: document.getElementById("nombre").value,
+        precio: parseFloat(document.getElementById("precio").value),
+        stock: parseInt(document.getElementById("stock").value)
+    };
+
+    fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(producto)
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert("Producto creado correctamente");
+        cargarProductos();
+    });
+}
+
+</script>
+
+</body>
+</html>
